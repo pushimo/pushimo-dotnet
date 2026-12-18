@@ -3,6 +3,13 @@
 The official C# / .NET library for the [Pushimo](https://pushimo.com) API. Send notifications from
 your ASP.NET Core apps, worker services, console tools and scheduled jobs to your own connected phones.
 
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pushimo-dotnet-demo-dark.svg">
+  <img alt="C# code sends a push through the Pushimo API to your phone" src="assets/pushimo-dotnet-demo-light.svg" width="100%">
+</picture>
+</p>
+
 ```csharp
 using var pushimo = new PushimoClient(new PushimoClientOptions { Source = "Shop" }); // reads PUSHIMO_API_KEY
 await pushimo.SendAsync(new Notification { Title = "New order", Message = "Order #1042, €84.00" });
@@ -116,8 +123,10 @@ Null properties are not sent.
 | `DedupeKey` | Up to 128 characters. The same key within 24 hours returns the original result and sends nothing new. |
 | `Devices` | Up to 20 phone ids (`dev_…`, from `GetAccountAsync`). Unknown ids are ignored; if none can receive push, every phone receives it. |
 
-Text is stored as plain text: the API removes HTML tags and turns `<a href="…">text</a>` into
-`text (…)`. Length limits apply after that cleaning, so they are checked by the API, not locally.
+Formatting: `message` may use `<b>`/`<strong>`, `<i>`/`<em>`, `<u>`, `<p>`, `<br>` and `<a href="https://…">`
+links (http/https only). Every other tag is removed by the API, and links show only their text in the apps.
+The API also keeps a plain-text copy for lock screens. Length limits apply after that cleaning, so they are
+checked by the API, not locally.
 
 One accepted send counts as one notification against your monthly quota, however many phones
 receive it. Rejected and deduplicated sends are not counted.
